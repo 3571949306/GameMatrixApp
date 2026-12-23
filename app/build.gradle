@@ -450,10 +450,10 @@ android {
         buildConfigField "boolean", "SPLASH_ANIMATION_ENHANCE", "true"
 
         // ===== 本轮加法 Batch 5：每日签到弹窗 + 通知中心 + 个人中心 Fragment + 主页挑战/连胜卡片 =====
-        buildConfigField "boolean", "DAILY_CHECKIN", "true"
+        buildConfigField "boolean", "DAILY_CHECKIN", "false"
         buildConfigField "boolean", "NOTIFICATIONS_CENTER", "true"
-        buildConfigField "boolean", "PROFILE_FRAGMENT", "true"
-        buildConfigField "boolean", "HOME_DAILY_CARDS", "true"
+        buildConfigField "boolean", "PROFILE_FRAGMENT", "false"
+        buildConfigField "boolean", "HOME_DAILY_CARDS", "false"
 
         // ===== 本轮加法 Batch 6：底部导航激活动画（选中态缩放+颜色渐变） =====
         buildConfigField "boolean", "NAV_ACTIVE_ANIM", "true"
@@ -477,7 +477,7 @@ android {
         // ===== 本轮加法 Batch 8-3：成就解锁顶部浮层（滑入动效 + 自动消失） =====
         buildConfigField "boolean", "ACHIEVEMENT_TOAST", "true"
         // ===== 本轮加法 Batch 8-4：首页英雄横幅轮播（3 张精选横幅 + 自动轮播 + 指示器） =====
-        buildConfigField "boolean", "HOME_HERO_BANNER", "true"
+        buildConfigField "boolean", "HOME_HERO_BANNER", "false"
 
         // ===== 本轮加法 Batch 9-1：游戏卡片长按上下文菜单（分享 / 收藏切换 / 桌面快捷方式 / 立即开始） =====
         buildConfigField "boolean", "GAME_LONG_PRESS_MENU", "true"
@@ -489,7 +489,7 @@ android {
         buildConfigField "boolean", "NAV_BADGE_UNREAD", "true"
 
         // ===== 本轮加法 Batch 10-1：首页快速统计栏（今日时长 + 连胜 + 成就数，渐变卡片） =====
-        buildConfigField "boolean", "HOME_QUICK_STATS_BAR", "true"
+        buildConfigField "boolean", "HOME_QUICK_STATS_BAR", "false"
         // ===== 本轮加法 Batch 10-3：随机游戏悬浮按钮（骰子图标，点击随机启动一款游戏） =====
         buildConfigField "boolean", "RANDOM_GAME_FAB", "true"
         // ===== 本轮加法 Batch 10-4：成就中心圆环进度头部（已解锁/总数 + 百分比 + 等级文案） =====
@@ -500,14 +500,14 @@ android {
         // ===== 本轮加法 Batch 11-2：数据备份与恢复（导出 / 导入 JSON，SAF ACTION_CREATE_DOCUMENT / ACTION_OPEN_DOCUMENT） =====
         buildConfigField "boolean", "DATA_BACKUP_RESTORE", "true"
         // ===== 本轮加法 Batch 11-3：首页今日时长超阈值显示"休息提醒"渐变警示卡片 =====
-        buildConfigField "boolean", "HOME_PLAYTIME_REMINDER", "true"
+        buildConfigField "boolean", "HOME_PLAYTIME_REMINDER", "false"
         // ===== 本轮加法 Batch 11-4：收藏置顶（设置开关，开启后已收藏游戏在游戏列表中自动排在前面） =====
         buildConfigField "boolean", "GAME_FAVORITE_REORDER", "true"
 
         // ===== 本轮加法 Batch 12-1：首页"继续游玩"卡片（基于最近游玩记录，点击直接启动游戏） =====
-        buildConfigField "boolean", "HOME_RESUME_GAME_CARD", "true"
+        buildConfigField "boolean", "HOME_RESUME_GAME_CARD", "false"
         // ===== 本轮加法 Batch 12-2：首页"最近解锁成就"横幅（可关闭，当日不再显示） =====
-        buildConfigField "boolean", "ACHIEVEMENT_RECENT_UNLOCKED_BANNER", "true"
+        buildConfigField "boolean", "ACHIEVEMENT_RECENT_UNLOCKED_BANNER", "false"
         // ===== 本轮加法 Batch 12-3：游戏卡片右上角显示总游玩时长徽章（如"3.2h"） =====
         buildConfigField "boolean", "GAME_PLAY_TIME_BADGE", "true"
         // ===== 本轮加法 Batch 12-4：启动耗时显示（Debug 构建在首页角落小字显示启动毫秒数） =====
