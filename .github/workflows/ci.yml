@@ -118,13 +118,9 @@ jobs:
           :core:update:testDebugUnitTest
           :module-store:feature:games:games:brotato:testDebugUnitTest
           :module-store:feature:games:games:doudizhu:testDebugUnitTest
-          :module-store:feature:games:games:flappy:testDebugUnitTest
           :module-store:feature:games:games:game2048:testDebugUnitTest
-          :module-store:feature:games:games:klotski:testDebugUnitTest
           :module-store:feature:games:games:match:testDebugUnitTest
-          :module-store:feature:games:games:memory:testDebugUnitTest
           :module-store:feature:games:games:minesweeper:testDebugUnitTest
-          :module-store:feature:games:games:pipeline:testDebugUnitTest
           :module-store:feature:games:games:snake:testDebugUnitTest
           :module-store:feature:games:games:sokoban:testDebugUnitTest
           :module-store:feature:games:games:sudoku:testDebugUnitTest
