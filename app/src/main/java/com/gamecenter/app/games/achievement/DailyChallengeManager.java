@@ -51,8 +51,7 @@ public class DailyChallengeManager {
     private static final java.util.Set<String> WINNABLE_GAME_IDS =
             new java.util.HashSet<>(java.util.Arrays.asList(
                     "blackjack", "brotato", "chinesechess", "doudizhu", "gomoku",
-                    "minesweeper", "pipeline", "reaction", "rock", "sokoban", "td",
-                    "tic", "whack"));
+                    "minesweeper", "sokoban", "td"));
 
     private static final String PREF_NAME = "daily_challenge";
     private static final String KEY_DATE = "challenge_date";

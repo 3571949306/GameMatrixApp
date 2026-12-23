@@ -365,7 +365,8 @@ public class GamesFragment extends Fragment {
         // RecyclerView
         rvGames = v.findViewById(R.id.rv_games);
         if (rvGames != null) {
-            rvGames.setLayoutManager(new GridLayoutManager(requireContext(), 2));
+            int savedSpan = new com.gamecenter.app.home.HomeLayoutPreferences(requireContext()).resolveSpanCount(2);
+            rvGames.setLayoutManager(new GridLayoutManager(requireContext(), savedSpan));
             adapter = new GameCardAdapter(requireContext(), this::onGameClick, statsCache);
             rvGames.setAdapter(adapter);
         }
@@ -439,7 +440,12 @@ public class GamesFragment extends Fragment {
         // Batch 10-2 (HOME_GAME_OF_DAY): 今日推荐卡片已移除（HOME_NO_TODAY_FEATURED_2026_07_24）
 
         // Feature T (HOME_L2_FEATURED_TODAY): L2 今日精选（与 L1 今日推荐错开，填补空白）
-        initTodayFeatured(v);
+        if (BuildConfig.HOME_DAILY_CARDS) {
+            initTodayFeatured(v);
+        } else {
+            View featured = v.findViewById(R.id.card_today_featured_include);
+            if (featured != null) featured.setVisibility(View.GONE);
+        }
 
         // Batch 10-3 (RANDOM_GAME_FAB): 随机游戏 FAB
         if (BuildConfig.RANDOM_GAME_FAB) {
@@ -1596,7 +1602,9 @@ public class GamesFragment extends Fragment {
         // onViewCreated 中的 initTodayFeatured 跑得比 onResume 的 loadGames 早，
         // 首次调用时 allEntries 还是空，refreshTodayFeatured 会把卡片设 GONE；
         // 这里再调一次，让 allEntries 填充后把卡片恢复 VISIBLE 并绑定数据。
-        refreshTodayFeatured();
+        if (BuildConfig.HOME_DAILY_CARDS) {
+            refreshTodayFeatured();
+        }
     }
 
     /**

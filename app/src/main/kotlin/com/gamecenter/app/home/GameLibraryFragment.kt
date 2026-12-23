@@ -10,6 +10,7 @@ import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
@@ -43,6 +44,7 @@ class GameLibraryFragment : Fragment(), GameHomeAdapter.Callbacks {
     private val viewModel: GameHomeViewModel by viewModels()
     private var adapter: GameHomeAdapter? = null
     private var layoutManager: GridLayoutManager? = null
+    private lateinit var homeLayoutPrefs: HomeLayoutPreferences
 
     private lateinit var root: View
     private lateinit var searchInput: EditText
@@ -69,6 +71,7 @@ class GameLibraryFragment : Fragment(), GameHomeAdapter.Callbacks {
         chipGroup = view.findViewById(R.id.chip_group_game_filters)
         searchHistorySection = view.findViewById(R.id.search_history_section)
         searchHistoryChips = view.findViewById(R.id.chip_group_search_history)
+        homeLayoutPrefs = HomeLayoutPreferences(requireContext())
         recyclerView = view.findViewById(R.id.rv_game_library)
 
         adapter = GameHomeAdapter(
@@ -135,7 +138,12 @@ class GameLibraryFragment : Fragment(), GameHomeAdapter.Callbacks {
         viewModel.uiState.observe(viewLifecycleOwner) { state ->
             renderChips(state)
             applyPalette()
-            adapter?.submitList(state.items)
+            val displayedItems = if (homeLayoutPrefs.showSectionHeaders()) {
+                state.items
+            } else {
+                state.items.filterNot { it is GameHomeItem.SectionHeader }
+            }
+            adapter?.submitList(displayedItems)
         }
     }
 
@@ -145,10 +153,17 @@ class GameLibraryFragment : Fragment(), GameHomeAdapter.Callbacks {
     }
 
     /** 自适应列数（Gap 1）：宽度 + fontScale 由 LayoutPolicy 统一决策。 */
-    private fun currentSpanCount(): Int = GameHomeLayoutPolicy.spanCount(
-        (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt(),
-        resources.configuration.fontScale
-    )
+    private fun currentSpanCount(): Int {
+        val autoSpan = GameHomeLayoutPolicy.spanCount(
+            (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt(),
+            resources.configuration.fontScale
+        )
+        return if (::homeLayoutPrefs.isInitialized) {
+            homeLayoutPrefs.resolveSpanCount(autoSpan)
+        } else {
+            autoSpan
+        }
+    }
 
     /** 搜索历史显隐：聚焦且输入为空且有历史时展开（§4.2）。 */
     private fun updateSearchHistoryVisibility(searchFocused: Boolean) {
@@ -313,6 +328,7 @@ class GameLibraryFragment : Fragment(), GameHomeAdapter.Callbacks {
         popup.menu.add(0, 2, 1, getString(R.string.game_statistics))
         popup.menu.add(0, 3, 2, getString(R.string.profile_my_achievements))
         popup.menu.add(0, 4, 3, getString(R.string.nav_wrongbook))
+        popup.menu.add(0, 5, 4, "首页布局")
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 1 -> startActivity(
@@ -325,10 +341,41 @@ class GameLibraryFragment : Fragment(), GameHomeAdapter.Callbacks {
                     android.content.Intent(requireContext(), AchievementCenterActivity::class.java)
                 )
                 4 -> (activity as? MainActivity)?.openModuleFromMenu("wrongbook")
+                5 -> showHomeLayoutDialog()
             }
             true
         }
         popup.show()
+    }
+
+    private fun showHomeLayoutDialog() {
+        val ctx = context ?: return
+        val currentCols = homeLayoutPrefs.gridColumns()
+        val colLabels = arrayOf("自动列数", "2 列", "3 列", "4 列")
+        val colValues = intArrayOf(HomeLayoutPreferences.COLUMNS_AUTO, 2, 3, 4)
+        val checkedIndex = colValues.indexOf(currentCols).coerceAtLeast(0)
+        var selectedCols = colValues[checkedIndex]
+        val headersLabel = if (homeLayoutPrefs.showSectionHeaders()) "隐藏分区标题" else "显示分区标题"
+        AlertDialog.Builder(ctx)
+            .setTitle("首页布局自定义")
+            .setSingleChoiceItems(colLabels, checkedIndex) { _, which ->
+                selectedCols = colValues[which]
+            }
+            .setNeutralButton(headersLabel) { _, _ ->
+                homeLayoutPrefs.setShowSectionHeaders(!homeLayoutPrefs.showSectionHeaders())
+                viewModel.uiState.value?.let { state ->
+                    val items = if (homeLayoutPrefs.showSectionHeaders()) state.items
+                    else state.items.filterNot { it is GameHomeItem.SectionHeader }
+                    adapter?.submitList(items)
+                }
+            }
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                homeLayoutPrefs.setGridColumns(selectedCols)
+                layoutManager?.spanCount = currentSpanCount()
+                adapter?.notifyDataSetChanged()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun loadIcon(entry: GameRegistry.Entry) = runCatching {

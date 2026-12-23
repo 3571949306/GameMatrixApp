@@ -169,7 +169,6 @@ public class GameLauncherHelper {
             case "doudizhu":
             case "blackjack":
             case "checkers":
-            case "tic":
                 return true;
             // 休闲游戏 - 不需要难度选择
             default:

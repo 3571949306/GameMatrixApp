@@ -70,7 +70,7 @@ class ModuleListParsingContractTest {
         val f = File("src/main/assets/modules.json")
         assertTrue("modules.json 未找到: ${f.absolutePath}", f.exists())
         val list = ModuleManager.parseModulesArray(f.readText(Charsets.UTF_8))
-        assertTrue("真实清单解析数异常偏低: ${list.size}", list.size >= 30)
+        assertTrue("真实清单解析数异常偏低: ${list.size}", list.size >= 20)
         assertTrue("games_hall 必须可解析", list.any { it.id == "games_hall" })
         assertTrue(list.all { it.id.isNotEmpty() })
         assertTrue(list.all { it.versionCode >= 1 })

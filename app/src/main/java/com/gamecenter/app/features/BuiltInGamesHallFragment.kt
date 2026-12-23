@@ -175,7 +175,6 @@ class BuiltInGamesHallFragment : Fragment() {
         "doudizhu" -> "斗地主"
         "game_2048" -> "2048"
         "chinesechess" -> "中国象棋"
-        "klotski" -> "华容道"
         else -> entry.name
     }
 
@@ -184,7 +183,6 @@ class BuiltInGamesHallFragment : Fragment() {
         "doudizhu" -> "经典三人扑克对战。"
         "game_2048" -> "经典数字合并游戏。"
         "chinesechess" -> "经典中国象棋。"
-        "klotski" -> "经典滑块益智游戏。"
         else -> entry.desc
     }
 

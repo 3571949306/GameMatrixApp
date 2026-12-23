@@ -1650,27 +1650,15 @@ object ModuleManager {
             "go" -> R.drawable.ic_go
             "checkers" -> R.drawable.ic_checkers
             "blackjack" -> R.drawable.ic_blackjack
-            "rock" -> R.drawable.ic_rock
             "game_2048" -> R.drawable.ic_game_2048
             "sudoku" -> R.drawable.ic_sudoku
             "sokoban" -> R.drawable.ic_sokoban
-            "pipeline" -> R.drawable.ic_pipeline
-            "klotski" -> R.drawable.ic_klotski
             "minesweeper" -> R.drawable.ic_minesweeper
             "tetris" -> R.drawable.ic_tetris
-            "tic" -> R.drawable.ic_tic
             "snake" -> R.drawable.ic_snake
             "brotato" -> R.drawable.ic_brotato
             "breakout" -> R.drawable.ic_breakout
-            "whack" -> R.drawable.ic_whack
             "match" -> R.drawable.ic_match
-            "flappy" -> R.drawable.ic_flappy
-            "tiles" -> R.drawable.ic_tiles
-            "plane" -> R.drawable.ic_plane
-            "reaction" -> R.drawable.ic_reaction
-            "memory" -> R.drawable.ic_memory
-            "guess" -> R.drawable.ic_guess
-            "dice" -> R.drawable.ic_dice
             else -> R.drawable.ic_game
         }
     }

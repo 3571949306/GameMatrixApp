@@ -355,6 +355,7 @@
                     <!-- 今日精选（左半：weight=1，wrap_content 自适应） -->
                     <FrameLayout
                         android:id="@+id/card_today_featured_include"
+                        android:visibility="gone"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
