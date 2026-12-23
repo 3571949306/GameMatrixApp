@@ -393,6 +393,22 @@ public class TetrisView extends View {
     /** 重力下落 tick */
     private final Runnable gravityRunnable = this::gravityTick;
 
+    /** Guideline Lock Delay（触底后 500ms 缓冲 + 最多 15 次移动/旋转重置） */
+    private static final long LOCK_DELAY_MS = TetrisEngine.LOCK_DELAY_MS;
+    private static final int MAX_LOCK_RESETS = TetrisEngine.MAX_LOCK_RESETS;
+    private boolean lockDelayPending = false;
+    private int lockResetCount = 0;
+    private final RectF blockScratchRect = new RectF();
+    private final Runnable lockDelayRunnable = () -> {
+        lockDelayPending = false;
+        if (!running || gameOver || paused || !lineAnims.isEmpty()) return;
+        if (!isValidPosition(currentPiece, currentRotation, pieceX, pieceY + 1)) {
+            lockResetCount = 0;
+            lockAndAdvance();
+            scheduleGravity();
+        }
+    };
+
     /** 触屏 */
     private GestureDetector gestureDetector;
     private float lastTapX, lastTapY;
@@ -584,6 +600,7 @@ public class TetrisView extends View {
         if (!running || gameOver) return;
         paused = true;
         handler.removeCallbacks(gravityRunnable);
+        cancelLockDelay();
         pauseOverlayAlpha = 200;
         android.util.Log.d("TetrisView", "[pause] paused=" + paused + " overlay=" + pauseOverlayAlpha);
         invalidate();
@@ -602,6 +619,7 @@ public class TetrisView extends View {
         running = false;
         paused = false;
         handler.removeCallbacks(gravityRunnable);
+        cancelLockDelay();
         handler.removeCallbacks(frameRunnable);
     }
 
@@ -661,6 +679,8 @@ public class TetrisView extends View {
             pieceX = (COLS - w) / 2;
         }
         pieceY = SPAWN_ROW;
+        cancelLockDelay();
+        lockResetCount = 0;
 
         if (!isValidPosition(currentPiece, currentRotation, pieceX, pieceY)) {
             // Game Over：如果出场位置已被占（例如上一回合 T-Spin Double 留下的洞/顶）
@@ -681,6 +701,7 @@ public class TetrisView extends View {
         if (isValidPosition(currentPiece, currentRotation, nx, ny)) {
             pieceX = nx;
             pieceY = ny;
+            onPieceManipulated(dy > 0);
             invalidate();
             return true;
         }
@@ -707,8 +728,10 @@ public class TetrisView extends View {
         if (!running || gameOver || paused) return;
         // 自动重力只移动方块，手动软降的奖励和音效由 softDrop 保留。
         if (lineAnims.isEmpty() && !tryMove(0, 1)) {
-            // 已触底
-            lockAndAdvance();
+            // 已触底：启动 500ms Guideline Lock Delay 缓冲（支持最后时刻滑入/旋转）
+            if (!lockDelayPending) {
+                startLockDelay();
+            }
         }
         scheduleGravity();
     }
@@ -728,6 +751,8 @@ public class TetrisView extends View {
         if (sfxListener != null) sfxListener.onSfx("drop");
         invalidate();
         // 直接锁方块 + 开新方块
+        cancelLockDelay();
+        lockResetCount = 0;
         lockAndAdvance();
         scheduleGravity();
     }
@@ -747,6 +772,7 @@ public class TetrisView extends View {
         int from = currentRotation;
         int to = (from + 3) % 4;
         rotateInternal(from, to);
+        if (sfxListener != null) sfxListener.onSfx("rotate");
     }
 
     private void rotateInternal(int from, int to) {
@@ -777,11 +803,39 @@ public class TetrisView extends View {
                 pieceY = ny;
                 currentRotation = to;
                 lastMoveWasRotation++;
+                onPieceManipulated(false);
                 invalidate();
                 return;
             }
         }
         // 旋转失败 - 跳过（不更新 lastMoveWasRotation）
+    }
+
+    private void cancelLockDelay() {
+        lockDelayPending = false;
+        handler.removeCallbacks(lockDelayRunnable);
+    }
+
+    private void startLockDelay() {
+        lockDelayPending = true;
+        handler.removeCallbacks(lockDelayRunnable);
+        handler.postDelayed(lockDelayRunnable, LOCK_DELAY_MS);
+    }
+
+    private void onPieceManipulated(boolean movedDown) {
+        if (movedDown) {
+            if (isValidPosition(currentPiece, currentRotation, pieceX, pieceY + 1)) {
+                cancelLockDelay();
+            }
+            return;
+        }
+        boolean onFloor = !isValidPosition(currentPiece, currentRotation, pieceX, pieceY + 1);
+        if (!onFloor) {
+            cancelLockDelay();
+        } else if (lockDelayPending && lockResetCount < MAX_LOCK_RESETS) {
+            lockResetCount++;
+            startLockDelay();
+        }
     }
 
     /** Hold 槽：把当前方块存到 / 取出到 Hold */
@@ -1454,30 +1508,30 @@ public class TetrisView extends View {
     /** 绘制 3D 风格方块（高光+阴影+主色） */
     private void drawBlock(Canvas canvas, float x, float y, float size, int color) {
         float pad = size * 0.06f;
-        // 主块
+        // 主块（复用 RectF 避免每帧 GC 抖动）
         paintBlock.setColor(color);
-        canvas.drawRoundRect(new RectF(x + pad, y + pad, x + size - pad, y + size - pad),
-                size * 0.14f, size * 0.14f, paintBlock);
+        blockScratchRect.set(x + pad, y + pad, x + size - pad, y + size - pad);
+        canvas.drawRoundRect(blockScratchRect, size * 0.14f, size * 0.14f, paintBlock);
         // 高光（左上）
         int light = blendColor(color, Color.WHITE, HIGHLIGHT_ALPHA);
         paintBlockHighlight.setColor(light);
-        RectF lightRect = new RectF(x + pad + size * 0.12f, y + pad + size * 0.06f,
+        blockScratchRect.set(x + pad + size * 0.12f, y + pad + size * 0.06f,
                 x + size - pad - size * 0.12f, y + pad + size * 0.32f);
-        canvas.drawRoundRect(lightRect, size * 0.08f, size * 0.08f, paintBlockHighlight);
+        canvas.drawRoundRect(blockScratchRect, size * 0.08f, size * 0.08f, paintBlockHighlight);
         // 阴影（右下）
         int dark = blendColor(color, Color.BLACK, SHADOW_ALPHA);
         paintBlockShadow.setColor(dark);
-        RectF darkRect = new RectF(x + pad + size * 0.12f, y + size - pad - size * 0.32f,
+        blockScratchRect.set(x + pad + size * 0.12f, y + size - pad - size * 0.32f,
                 x + size - pad - size * 0.06f, y + size - pad - size * 0.06f);
-        canvas.drawRoundRect(darkRect, size * 0.08f, size * 0.08f, paintBlockShadow);
+        canvas.drawRoundRect(blockScratchRect, size * 0.08f, size * 0.08f, paintBlockShadow);
     }
 
     private void drawGhost(Canvas canvas, float x, float y, float size, int color) {
         float pad = size * 0.06f;
         int baseColor = (color & 0x00FFFFFF) | 0x60000000;
         paintGhost.setColor(baseColor);
-        canvas.drawRoundRect(new RectF(x + pad, y + pad, x + size - pad, y + size - pad),
-                size * 0.14f, size * 0.14f, paintGhost);
+        blockScratchRect.set(x + pad, y + pad, x + size - pad, y + size - pad);
+        canvas.drawRoundRect(blockScratchRect, size * 0.14f, size * 0.14f, paintGhost);
     }
 
     /** HUD: 横屏=左侧 Hold 区 / 右侧 Next + 信息；竖屏=顶部 HOLD+NEXT 条 + 底部数据条 */
