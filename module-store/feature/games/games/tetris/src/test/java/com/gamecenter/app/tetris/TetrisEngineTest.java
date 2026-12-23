@@ -100,6 +100,8 @@ public class TetrisEngineTest {
                 engine.setCell(r, c, 1);
             }
         }
+        // Sentinel block above the 4-row well so clearing 4 lines does not trigger Perfect Clear
+        engine.setCell(TetrisEngine.ROWS - 5, 0, 1);
         engine.spawnPiece(TetrisEngine.PIECE_I);
         assertTrue(engine.rotateCW()); // vertical I-piece at col +2
         engine.setPiecePosition(7, engine.getGhostY());
@@ -116,6 +118,8 @@ public class TetrisEngineTest {
                 engine.setCell(r, c, 1);
             }
         }
+        // Sentinel block above the 4-row well so clearing 4 lines does not trigger Perfect Clear
+        engine.setCell(TetrisEngine.ROWS - 5, 0, 1);
         engine.spawnPiece(TetrisEngine.PIECE_I);
         assertTrue(engine.rotateCW());
         engine.setPiecePosition(7, engine.getGhostY());
